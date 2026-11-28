@@ -1,2 +1,10 @@
-# AI-Iris-Flower-Classifier
-An AI-powered Iris Flower Classification system using Python, Scikit-learn, and Random Forest to predict flower species based on their physical measurements.
+# AI Iris Flower Classifier
+
+A small supervised machine learning demo using scikit-learn's built-in Iris dataset and a Random Forest classifier. The model trains on 80% of the dataset and reports accuracy on a stratified 20% holdout.
+
+## Run
+```bash
+pip install -r requirements.txt
+python app.py 5.1 3.5 1.4 0.2
+```
+Inputs are sepal length, sepal width, petal length and petal width in centimeters. This is an educational demo, not a production classifier.
