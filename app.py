@@ -1,19 +1,43 @@
+import argparse
+import math
+
 from sklearn.datasets import load_iris
 from sklearn.ensemble import RandomForestClassifier
-from sklearn.model_selection import train_test_split
 from sklearn.metrics import accuracy_score
-import argparse
+from sklearn.model_selection import train_test_split
+
+# Generous sanity limit; the largest value in the dataset is 7.9 cm.
+MAX_CM = 30.0
 
 
-def main():
-    parser = argparse.ArgumentParser(description='Predict an iris species from four measurements (cm).')
-    parser.add_argument('measurements', type=float, nargs=4, help='Sepal length, sepal width, petal length, petal width')
-    args = parser.parse_args()
+def measurement(text):
+    """Parse one measurement in centimetres, rejecting impossible values."""
+    try:
+        value = float(text)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f'{text!r} is not a number') from None
+    if not math.isfinite(value) or not 0 < value <= MAX_CM:
+        raise argparse.ArgumentTypeError(f'{text!r} must be above 0 and at most {MAX_CM:g} cm')
+    return value
+
+
+def train():
+    """Return the dataset, the fitted model and its holdout accuracy."""
     data = load_iris()
-    X_train, X_test, y_train, y_test = train_test_split(data.data, data.target, test_size=0.2, random_state=42, stratify=data.target)
+    X_train, X_test, y_train, y_test = train_test_split(
+        data.data, data.target, test_size=0.2, random_state=42, stratify=data.target)
     model = RandomForestClassifier(n_estimators=100, random_state=42)
     model.fit(X_train, y_train)
-    print(f'Test accuracy: {accuracy_score(y_test, model.predict(X_test)):.1%}')
+    return data, model, accuracy_score(y_test, model.predict(X_test))
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description='Predict an iris species from four measurements (cm).')
+    parser.add_argument('measurements', type=measurement, nargs=4,
+                        help='Sepal length, sepal width, petal length, petal width')
+    args = parser.parse_args(argv)
+    data, model, accuracy = train()
+    print(f'Test accuracy: {accuracy:.1%}')
     print('Prediction:', data.target_names[model.predict([args.measurements])[0]])
 
 
