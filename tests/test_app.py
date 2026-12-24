@@ -1,3 +1,5 @@
+import json
+
 import pytest
 
 import app
@@ -5,7 +7,19 @@ import app
 
 def test_predicts_setosa(capsys):
     app.main(['5.1', '3.5', '1.4', '0.2'])
-    assert 'Prediction: setosa' in capsys.readouterr().out
+    output = capsys.readouterr().out
+    assert 'Prediction: setosa' in output
+    assert 'model confidence:' in output
+
+
+def test_json_output_is_machine_readable(capsys):
+    app.main(['5.1', '3.5', '1.4', '0.2', '--json'])
+    result = json.loads(capsys.readouterr().out)
+
+    assert result['prediction'] == 'setosa'
+    assert result['measurements_cm'] == [5.1, 3.5, 1.4, 0.2]
+    assert 0.0 <= result['confidence'] <= 1.0
+    assert 0.0 <= result['test_accuracy'] <= 1.0
 
 
 @pytest.mark.parametrize('bad', ['-5', '0', 'nan', 'inf', '999', 'abc'])
