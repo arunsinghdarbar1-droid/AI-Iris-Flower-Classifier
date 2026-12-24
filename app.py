@@ -1,4 +1,5 @@
 import argparse
+import json
 import math
 
 from sklearn.datasets import load_iris
@@ -35,10 +36,23 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description='Predict an iris species from four measurements (cm).')
     parser.add_argument('measurements', type=measurement, nargs=4,
                         help='Sepal length, sepal width, petal length, petal width')
+    parser.add_argument('--json', action='store_true',
+                        help='Print the prediction and model metrics as JSON')
     args = parser.parse_args(argv)
     data, model, accuracy = train()
-    print(f'Test accuracy: {accuracy:.1%}')
-    print('Prediction:', data.target_names[model.predict([args.measurements])[0]])
+    prediction = int(model.predict([args.measurements])[0])
+    confidence = float(model.predict_proba([args.measurements])[0][prediction])
+    result = {
+        'prediction': str(data.target_names[prediction]),
+        'confidence': confidence,
+        'test_accuracy': float(accuracy),
+        'measurements_cm': args.measurements,
+    }
+    if args.json:
+        print(json.dumps(result, indent=2))
+    else:
+        print(f'Test accuracy: {accuracy:.1%}')
+        print(f'Prediction: {result["prediction"]} (model confidence: {confidence:.1%})')
 
 
 if __name__ == '__main__':
