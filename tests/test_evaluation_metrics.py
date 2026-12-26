@@ -1,3 +1,5 @@
+import pytest
+
 import evaluate
 
 
@@ -28,3 +30,18 @@ def test_confusion_matrix_accounts_for_every_sample():
 
     assert sum(map(sum, result["confusion_matrix"])) == len(truth)
     assert [sum(row) for row in result["confusion_matrix"]] == [2, 2, 2]
+
+
+@pytest.mark.parametrize(
+    ("truth", "predicted", "names"),
+    [
+        ([], [], ["setosa"]),
+        ([0, 1], [0], ["setosa", "versicolor"]),
+        ([0, 2], [0, 1], ["setosa", "versicolor"]),
+        ([0], [0], []),
+        ([0], [0], ["setosa", "setosa"]),
+    ],
+)
+def test_invalid_evaluation_inputs_raise_value_error(truth, predicted, names):
+    with pytest.raises(ValueError):
+        evaluate.summarize_predictions(truth, predicted, names)
