@@ -20,11 +20,24 @@ def evaluate():
 
 
 def summarize_predictions(y_true, y_pred, target_names):
-    """Return class-wise precision/recall/F1 and a labelled confusion matrix."""
+    """Return class-wise metrics; labels must be contiguous zero-based class indices."""
     names = list(target_names)
+    truth = list(y_true)
+    predicted = list(y_pred)
+
+    if not names or any(not isinstance(name, str) or not name.strip() for name in names):
+        raise ValueError("target_names must contain at least one non-empty class name")
+    if len(set(names)) != len(names):
+        raise ValueError("target_names must be unique")
+    if not truth or len(truth) != len(predicted):
+        raise ValueError("y_true and y_pred must be non-empty and have equal lengths")
+    valid_labels = set(range(len(names)))
+    if any(label not in valid_labels for label in truth + predicted):
+        raise ValueError("prediction labels must match the zero-based target_names indices")
+
     report = classification_report(
-        y_true,
-        y_pred,
+        truth,
+        predicted,
         labels=list(range(len(names))),
         target_names=names,
         output_dict=True,
@@ -41,7 +54,7 @@ def summarize_predictions(y_true, y_pred, target_names):
             for name in names
         },
         "confusion_matrix": confusion_matrix(
-            y_true, y_pred, labels=list(range(len(names)))
+            truth, predicted, labels=list(range(len(names)))
         ).tolist(),
         "labels": names,
     }
