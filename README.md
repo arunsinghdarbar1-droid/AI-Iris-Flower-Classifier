@@ -4,8 +4,8 @@ A small supervised machine learning demo using scikit-learn's built-in Iris data
 
 ## Requirements
 
-- Python 3.10 or newer
-- Dependencies listed in `requirements.txt`
+- Python 3.11 is the version exercised by the repository's GitHub Actions workflow.
+- Dependencies listed in `requirements.txt`.
 
 ## Run a prediction
 
