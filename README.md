@@ -2,16 +2,59 @@
 
 A small supervised machine learning demo using scikit-learn's built-in Iris dataset and a Random Forest classifier. The model trains on 80% of the dataset and reports accuracy on a stratified 20% holdout.
 
-## Run
+## Requirements
+
+- Python 3.11 is the version exercised by the repository's GitHub Actions workflow.
+- Dependencies listed in `requirements.txt`.
+
+## Run a prediction
+
+Install the project dependency:
+
 ```bash
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
+```
+
+Pass four measurements in centimetres, in this order: sepal length, sepal width, petal length and petal width.
+
+```bash
 python app.py 5.1 3.5 1.4 0.2
 ```
-Inputs are sepal length, sepal width, petal length and petal width in centimeters. This is an educational demo, not a production classifier.
+
+For machine-readable output:
+
+```bash
+python app.py 5.1 3.5 1.4 0.2 --json
+```
+
+The JSON response contains the predicted species, the model's predicted-class probability, the holdout accuracy and the submitted measurements. The probability is the Random Forest's `predict_proba` output; it is not a calibrated guarantee that a prediction is correct.
+
+## Evaluation protocol
+
+The training function uses scikit-learn's built-in Iris dataset and a reproducible stratified train/test split:
+
+- Test fraction: 20%
+- Split seed: `random_state=42`
+- Classifier: `RandomForestClassifier(n_estimators=100, random_state=42)`
+- Reported metric: accuracy on the held-out test split
+
+The test suite checks that this fixed holdout accuracy is at least 0.85. The holdout contains only 30 flowers, so this is a small educational check rather than evidence of production performance. A single split does not show how the model performs across every possible sample.
+
+## Input validation
+
+All four measurements must be finite numbers greater than 0 and no more than 30 cm. The upper bound is a generous input sanity check, not a learned biological limit. Invalid values are rejected by the command-line parser.
 
 ## Tests
+
+Install development dependencies and run the automated tests:
+
 ```bash
-pip install -r requirements-dev.txt
+python -m pip install -r requirements-dev.txt
 python -m pytest -q
 ```
-Measurements must be above 0 and at most 30 cm. The 20% holdout is only 30 flowers, so the accuracy figure is a rough indication.
+
+The tests cover a known Setosa example, JSON output structure, invalid measurements and a minimum holdout-accuracy regression check.
+
+## Scope and limitations
+
+This is an educational classifier, not a production or medical tool. It uses the small built-in Iris dataset, a single fixed holdout split and one Random Forest configuration. It does not include cross-validation, hyperparameter tuning, model calibration or a confusion-matrix report.
